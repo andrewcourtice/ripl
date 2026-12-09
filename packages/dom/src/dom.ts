@@ -15,9 +15,9 @@ export type DOMElementResizeHandler = (event: DOMElementResizeEvent) => void;
 /** Resolves the correct event map for a given DOM element type. */
 export type DOMElementEventMap<TElement> = TElement extends MediaQueryList ? MediaQueryListEventMap
     : TElement extends HTMLElement ? HTMLElementEventMap
-        : TElement extends Window ? WindowEventMap
-            : TElement extends Document ? DocumentEventMap
-                : Record<string, Event>;
+    : TElement extends Window ? WindowEventMap
+    : TElement extends Document ? DocumentEventMap
+    : Record<string, Event>;
 
 /** Simplified resize event containing the new dimensions of the observed element. */
 export interface DOMElementResizeEvent {

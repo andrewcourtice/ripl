@@ -179,7 +179,10 @@ export default defineConfig((inlineConfig): UserConfig[] => {
             // tsdown bundles declarations into a single `index.d.ts` (plus `index.d.cts` for
             // the CJS condition), replacing the per-file `.d.ts` tree `tsc` used to emit.
             dts: true,
-            attw: true,
+            // tsdown 0.23 defaults to `esm-only`, which skips the CJS resolutions these packages publish.
+            attw: {
+                profile: 'strict',
+            },
             // `warning` drops publint's suggestion-level output (these are browser libraries,
             // so the suggested `engines.node` field would be noise) while still surfacing
             // genuine packaging mistakes.

@@ -59,6 +59,6 @@
         "@ripl/utilities": "workspace:^"
     },
     "devDependencies": {
-        "@webgpu/types": "^0.1.71"
+        "@webgpu/types": "^0.1.74"
     }
 }

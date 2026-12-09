@@ -1,6 +1,5 @@
 import {
-    bench,
-    describe,
+    test,
 } from 'vitest';
 
 import {
@@ -164,46 +163,46 @@ function raycastRetained(part: Part, ray: Ray, reject: boolean): number {
     return nearest;
 }
 
-function describeAssembly(title: string, parts: Part[], ray: Ray): void {
+function benchAssembly(title: string, parts: Part[], ray: Ray): void {
     const triangles = parts.reduce((total, part) => total + part.faces.length * 2, 0);
 
-    describe(`${title} — ${parts.length} shapes / ${triangles} triangles`, () => {
-        bench('transform every vertex, allocating triangle test', () => {
-            for (const part of parts) {
-                blackhole += raycastTransforming(part, ray);
-            }
+    test(`${title} — ${parts.length} shapes / ${triangles} triangles`, async ({ bench }) => {
+        await bench.compare(
+            bench('transform every vertex, allocating triangle test', () => {
+                for (const part of parts) {
+                    blackhole += raycastTransforming(part, ray);
+                }
 
-            if (blackhole === Infinity) {
-                throw new Error('unreachable');
-            }
-        });
+                if (blackhole === Infinity) {
+                    throw new Error('unreachable');
+                }
+            }),
+            bench('retained vertices, allocation-free triangle test', () => {
+                for (const part of parts) {
+                    blackhole += raycastRetained(part, ray, false);
+                }
 
-        bench('retained vertices, allocation-free triangle test', () => {
-            for (const part of parts) {
-                blackhole += raycastRetained(part, ray, false);
-            }
+                if (blackhole === Infinity) {
+                    throw new Error('unreachable');
+                }
+            }),
+            bench('retained vertices, AABB reject first', () => {
+                for (const part of parts) {
+                    blackhole += raycastRetained(part, ray, true);
+                }
 
-            if (blackhole === Infinity) {
-                throw new Error('unreachable');
-            }
-        });
-
-        bench('retained vertices, AABB reject first', () => {
-            for (const part of parts) {
-                blackhole += raycastRetained(part, ray, true);
-            }
-
-            if (blackhole === Infinity) {
-                throw new Error('unreachable');
-            }
-        });
+                if (blackhole === Infinity) {
+                    throw new Error('unreachable');
+                }
+            })
+        );
     });
 }
 
 // Roughly the jet engine: nine parts averaging ~425 quads each, ~7,300 triangles in total. The ray
 // is aimed off the assembly's centre so the broad phase has parts to reject, which is what a pointer
 // anywhere but the middle of an assembly actually does.
-describeAssembly(
+benchAssembly(
     'assembly',
     Array.from({ length: 9 }, (_, index) => createPart(425, index)),
     createRay([1.5, 6, 1.5], [-0.1, -1, -0.1])
@@ -211,4 +210,4 @@ describeAssembly(
 
 // Roughly the graphing calculator's settled surface at its highest quality. The ray is aimed
 // straight at it, because one mesh under the pointer is exactly the case an AABB cannot help with.
-describeAssembly('single mesh', [createPart(9025, 0)], createRay([-2, 6, 0], [0, -1, 0]));
+benchAssembly('single mesh', [createPart(9025, 0)], createRay([-2, 6, 0], [0, -1, 0]));
