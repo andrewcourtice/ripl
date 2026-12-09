@@ -1,6 +1,6 @@
 import {
-    bench,
     describe,
+    test,
 } from 'vitest';
 
 import type {
@@ -161,109 +161,103 @@ function setupDOMWithChildren(count: number): DOMSetup {
 
 describe('reconcileNode benchmarks', () => {
 
-    describe('flat nodes - initial render', () => {
-
-        bench('100 nodes', () => {
-            const parent = document.createElement('div');
-            const domCache = new Map<string, Element>();
-            reconcileNode(parent, createFlatVNode(100), domCache, createBenchOptions());
-        });
-
-        bench('1000 nodes', () => {
-            const parent = document.createElement('div');
-            const domCache = new Map<string, Element>();
-            reconcileNode(parent, createFlatVNode(1000), domCache, createBenchOptions());
-        });
-
-        bench('10000 nodes', () => {
-            const parent = document.createElement('div');
-            const domCache = new Map<string, Element>();
-            reconcileNode(parent, createFlatVNode(10000), domCache, createBenchOptions());
-        });
-
+    // Sampling the 10000-node case in jsdom outlasts vitest's default 60s test timeout.
+    test('flat nodes - initial render', { timeout: 600_000 }, async ({ bench }) => {
+        await bench.compare(
+            bench('100 nodes', () => {
+                const parent = document.createElement('div');
+                const domCache = new Map<string, Element>();
+                reconcileNode(parent, createFlatVNode(100), domCache, createBenchOptions());
+            }),
+            bench('1000 nodes', () => {
+                const parent = document.createElement('div');
+                const domCache = new Map<string, Element>();
+                reconcileNode(parent, createFlatVNode(1000), domCache, createBenchOptions());
+            }),
+            bench('10000 nodes', () => {
+                const parent = document.createElement('div');
+                const domCache = new Map<string, Element>();
+                reconcileNode(parent, createFlatVNode(10000), domCache, createBenchOptions());
+            })
+        );
     });
 
-    describe('flat nodes - update (no changes)', () => {
-
-        bench('100 nodes', () => {
-            const { parent, domCache } = setupDOMWithChildren(100);
-            reconcileNode(parent, createFlatVNode(100), domCache, createBenchOptions());
-        });
-
-        bench('1000 nodes', () => {
-            const { parent, domCache } = setupDOMWithChildren(1000);
-            reconcileNode(parent, createFlatVNode(1000), domCache, createBenchOptions());
-        });
-
+    test('flat nodes - update (no changes)', async ({ bench }) => {
+        await bench.compare(
+            bench('100 nodes', () => {
+                const { parent, domCache } = setupDOMWithChildren(100);
+                reconcileNode(parent, createFlatVNode(100), domCache, createBenchOptions());
+            }),
+            bench('1000 nodes', () => {
+                const { parent, domCache } = setupDOMWithChildren(1000);
+                reconcileNode(parent, createFlatVNode(1000), domCache, createBenchOptions());
+            })
+        );
     });
 
-    describe('reorder', () => {
-
-        bench('100 nodes reversed', () => {
-            const { parent, domCache } = setupDOMWithChildren(100);
-            reconcileNode(parent, createReorderedVNode(100), domCache, createBenchOptions());
-        });
-
-        bench('1000 nodes reversed', () => {
-            const { parent, domCache } = setupDOMWithChildren(1000);
-            reconcileNode(parent, createReorderedVNode(1000), domCache, createBenchOptions());
-        });
-
+    test('reorder', async ({ bench }) => {
+        await bench.compare(
+            bench('100 nodes reversed', () => {
+                const { parent, domCache } = setupDOMWithChildren(100);
+                reconcileNode(parent, createReorderedVNode(100), domCache, createBenchOptions());
+            }),
+            bench('1000 nodes reversed', () => {
+                const { parent, domCache } = setupDOMWithChildren(1000);
+                reconcileNode(parent, createReorderedVNode(1000), domCache, createBenchOptions());
+            })
+        );
     });
 
-    describe('partial update (remove + add)', () => {
-
-        bench('100 total, remove 20, add 20', () => {
-            const { parent, domCache } = setupDOMWithChildren(100);
-            reconcileNode(parent, createPartialUpdateVNode(100, 20, 20), domCache, createBenchOptions());
-        });
-
-        bench('1000 total, remove 200, add 200', () => {
-            const { parent, domCache } = setupDOMWithChildren(1000);
-            reconcileNode(parent, createPartialUpdateVNode(1000, 200, 200), domCache, createBenchOptions());
-        });
-
+    test('partial update (remove + add)', async ({ bench }) => {
+        await bench.compare(
+            bench('100 total, remove 20, add 20', () => {
+                const { parent, domCache } = setupDOMWithChildren(100);
+                reconcileNode(parent, createPartialUpdateVNode(100, 20, 20), domCache, createBenchOptions());
+            }),
+            bench('1000 total, remove 200, add 200', () => {
+                const { parent, domCache } = setupDOMWithChildren(1000);
+                reconcileNode(parent, createPartialUpdateVNode(1000, 200, 200), domCache, createBenchOptions());
+            })
+        );
     });
 
-    describe('deep nested tree', () => {
-
-        bench('depth 4, breadth 5 (780 nodes)', () => {
-            const parent = document.createElement('div');
-            const domCache = new Map<string, Element>();
-            reconcileNode(parent, createDeepVNode(4, 5), domCache, createBenchOptions());
-        });
-
-        bench('depth 3, breadth 10 (1110 nodes)', () => {
-            const parent = document.createElement('div');
-            const domCache = new Map<string, Element>();
-            reconcileNode(parent, createDeepVNode(3, 10), domCache, createBenchOptions());
-        });
-
+    test('deep nested tree', async ({ bench }) => {
+        await bench.compare(
+            bench('depth 4, breadth 5 (780 nodes)', () => {
+                const parent = document.createElement('div');
+                const domCache = new Map<string, Element>();
+                reconcileNode(parent, createDeepVNode(4, 5), domCache, createBenchOptions());
+            }),
+            bench('depth 3, breadth 10 (1110 nodes)', () => {
+                const parent = document.createElement('div');
+                const domCache = new Map<string, Element>();
+                reconcileNode(parent, createDeepVNode(3, 10), domCache, createBenchOptions());
+            })
+        );
     });
 
-    describe('ensureGroupPath benchmarks', () => {
-
-        bench('create 10 levels deep', () => {
-            const root: VNode = {
-                id: 'root',
-                tag: 'div',
-                children: [],
-            };
-            const ids = Array.from({ length: 10 }, (_, i) => `group-${i}`);
-            ensureGroupPath(root, ids);
-        });
-
-        bench('reuse 10 levels deep', () => {
-            const root: VNode = {
-                id: 'root',
-                tag: 'div',
-                children: [],
-            };
-            const ids = Array.from({ length: 10 }, (_, i) => `group-${i}`);
-            ensureGroupPath(root, ids);
-            ensureGroupPath(root, ids);
-        });
-
+    test('ensureGroupPath benchmarks', async ({ bench }) => {
+        await bench.compare(
+            bench('create 10 levels deep', () => {
+                const root: VNode = {
+                    id: 'root',
+                    tag: 'div',
+                    children: [],
+                };
+                const ids = Array.from({ length: 10 }, (_, i) => `group-${i}`);
+                ensureGroupPath(root, ids);
+            }),
+            bench('reuse 10 levels deep', () => {
+                const root: VNode = {
+                    id: 'root',
+                    tag: 'div',
+                    children: [],
+                };
+                const ids = Array.from({ length: 10 }, (_, i) => `group-${i}`);
+                ensureGroupPath(root, ids);
+                ensureGroupPath(root, ids);
+            })
+        );
     });
 
 });

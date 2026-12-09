@@ -2,6 +2,10 @@ import {
     vi,
 } from 'vitest';
 
+import type {
+    Mock,
+} from 'vitest';
+
 /** Installs a minimal `Path2D` polyfill on `globalThis` if not already present. */
 export function polyfillPath2D() {
     if (typeof globalThis.Path2D === 'undefined') {
@@ -169,29 +173,34 @@ function mockCanvasPattern(source: unknown, repetition: string | null): MockCanv
     };
 }
 
+/** A bare spy for a stub method; the explicit `Mock` keeps the stub's inferred type nameable in declarations. */
+function stubMethod(): Mock {
+    return vi.fn();
+}
+
 /** Creates a stub `CanvasRenderingContext2D` and spies on `HTMLCanvasElement.prototype.getContext` to return it. */
 export function mockCanvasContext() {
     const stub = {
-        save: vi.fn(),
-        restore: vi.fn(),
-        scale: vi.fn(),
-        clearRect: vi.fn(),
-        fillRect: vi.fn(),
-        strokeRect: vi.fn(),
-        beginPath: vi.fn(),
-        closePath: vi.fn(),
-        moveTo: vi.fn(),
-        lineTo: vi.fn(),
-        arc: vi.fn(),
-        rect: vi.fn(),
-        fill: vi.fn(),
-        stroke: vi.fn(),
-        clip: vi.fn(),
-        translate: vi.fn(),
-        rotate: vi.fn(),
-        setTransform: vi.fn(),
-        resetTransform: vi.fn(),
-        transform: vi.fn(),
+        save: stubMethod(),
+        restore: stubMethod(),
+        scale: stubMethod(),
+        clearRect: stubMethod(),
+        fillRect: stubMethod(),
+        strokeRect: stubMethod(),
+        beginPath: stubMethod(),
+        closePath: stubMethod(),
+        moveTo: stubMethod(),
+        lineTo: stubMethod(),
+        arc: stubMethod(),
+        rect: stubMethod(),
+        fill: stubMethod(),
+        stroke: stubMethod(),
+        clip: stubMethod(),
+        translate: stubMethod(),
+        rotate: stubMethod(),
+        setTransform: stubMethod(),
+        resetTransform: stubMethod(),
+        transform: stubMethod(),
         measureText: vi.fn(() => ({
             width: 0,
             actualBoundingBoxAscent: 0,
@@ -201,22 +210,22 @@ export function mockCanvasContext() {
         })),
         createPattern: vi.fn((source: unknown, repetition: string | null) => mockCanvasPattern(source, repetition)),
         createLinearGradient: vi.fn(() => ({
-            addColorStop: vi.fn(),
+            addColorStop: stubMethod(),
         })),
         createRadialGradient: vi.fn(() => ({
-            addColorStop: vi.fn(),
+            addColorStop: stubMethod(),
         })),
         createConicGradient: vi.fn(() => ({
-            addColorStop: vi.fn(),
+            addColorStop: stubMethod(),
         })),
-        setLineDash: vi.fn(),
+        setLineDash: stubMethod(),
         getLineDash: vi.fn(() => []),
-        drawImage: vi.fn(),
-        getImageData: vi.fn(),
-        putImageData: vi.fn(),
-        fillText: vi.fn(),
-        strokeText: vi.fn(),
-        reset: vi.fn(),
+        drawImage: stubMethod(),
+        getImageData: stubMethod(),
+        putImageData: stubMethod(),
+        fillText: stubMethod(),
+        strokeText: stubMethod(),
+        reset: stubMethod(),
         isPointInPath: vi.fn(() => false),
         isPointInStroke: vi.fn(() => false),
         canvas: document.createElement('canvas'),

@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="_media/Ripl 512.svg" width="120" alt="Ripl logo"/>
+  <img src="_media/Ripl%20512.svg" width="120" alt="Ripl logo"/>
 </div>
 
 <h1 align="center">Ripl</h1>

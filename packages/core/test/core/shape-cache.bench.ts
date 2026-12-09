@@ -1,6 +1,5 @@
 import {
-    bench,
-    describe,
+    test,
 } from 'vitest';
 
 import type {
@@ -115,76 +114,81 @@ function renderFrame(shapes: Element[]): void {
 
 // ── Static scenes, heavy geometry (the primary "many static elements" result) ──────────────
 
-describe('static heavy paths — 500 elements / frame', () => {
+test('static heavy paths — 500 elements / frame', async ({ bench }) => {
     const cached = makeHeavyPaths(500, true);
     const uncached = makeHeavyPaths(500, false);
 
-    bench('cached (reuse traced path)', () => {
-        renderFrame(cached);
-    });
-
-    bench('uncached (re-trace every frame)', () => {
-        renderFrame(uncached);
-    });
+    await bench.compare(
+        bench('cached (reuse traced path)', () => {
+            renderFrame(cached);
+        }),
+        bench('uncached (re-trace every frame)', () => {
+            renderFrame(uncached);
+        })
+    );
 });
 
-describe('static heavy paths — 2000 elements / frame', () => {
+test('static heavy paths — 2000 elements / frame', async ({ bench }) => {
     const cached = makeHeavyPaths(2000, true);
     const uncached = makeHeavyPaths(2000, false);
 
-    bench('cached (reuse traced path)', () => {
-        renderFrame(cached);
-    });
-
-    bench('uncached (re-trace every frame)', () => {
-        renderFrame(uncached);
-    });
+    await bench.compare(
+        bench('cached (reuse traced path)', () => {
+            renderFrame(cached);
+        }),
+        bench('uncached (re-trace every frame)', () => {
+            renderFrame(uncached);
+        })
+    );
 });
 
-describe('static heavy paths — 8000 elements / frame', () => {
+test('static heavy paths — 8000 elements / frame', async ({ bench }) => {
     const cached = makeHeavyPaths(8000, true);
     const uncached = makeHeavyPaths(8000, false);
 
-    bench('cached (reuse traced path)', () => {
-        renderFrame(cached);
-    });
-
-    bench('uncached (re-trace every frame)', () => {
-        renderFrame(uncached);
-    });
+    await bench.compare(
+        bench('cached (reuse traced path)', () => {
+            renderFrame(cached);
+        }),
+        bench('uncached (re-trace every frame)', () => {
+            renderFrame(uncached);
+        })
+    );
 });
 
 // ── Static scene, light geometry (honest contrast) ─────────────────────────────────────────
 
-describe('static light circles — 2000 elements / frame', () => {
+test('static light circles — 2000 elements / frame', async ({ bench }) => {
     const cached = makeLightCircles(2000, true);
     const uncached = makeLightCircles(2000, false);
 
-    bench('cached (reuse traced path)', () => {
-        renderFrame(cached);
-    });
-
-    bench('uncached (re-trace every frame)', () => {
-        renderFrame(uncached);
-    });
+    await bench.compare(
+        bench('cached (reuse traced path)', () => {
+            renderFrame(cached);
+        }),
+        bench('uncached (re-trace every frame)', () => {
+            renderFrame(uncached);
+        })
+    );
 });
 
 // ── Group-transform animation with static heavy children (pan/zoom a large chart) ──────────
 
-describe('group transform animation — 2000 static heavy children / frame', () => {
+test('group transform animation — 2000 static heavy children / frame', async ({ bench }) => {
     const cachedGroup = createGroup({ children: makeHeavyPaths(2000, true) });
     const uncachedGroup = createGroup({ children: makeHeavyPaths(2000, false) });
 
     let cachedTick = 0;
     let uncachedTick = 0;
 
-    bench('cached children (reuse while group animates)', () => {
-        cachedGroup.translateX = ++cachedTick;
-        cachedGroup.render(context);
-    });
-
-    bench('uncached children (re-trace while group animates)', () => {
-        uncachedGroup.translateX = ++uncachedTick;
-        uncachedGroup.render(context);
-    });
+    await bench.compare(
+        bench('cached children (reuse while group animates)', () => {
+            cachedGroup.translateX = ++cachedTick;
+            cachedGroup.render(context);
+        }),
+        bench('uncached children (re-trace while group animates)', () => {
+            uncachedGroup.translateX = ++uncachedTick;
+            uncachedGroup.render(context);
+        })
+    );
 });

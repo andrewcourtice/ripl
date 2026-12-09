@@ -16,12 +16,12 @@
         "@ripl/svg": "workspace:^",
         "@ripl/utilities": "workspace:^",
         "@ripl/web": "workspace:^",
-        "vue": "^3.5.40"
+        "vue": "^3.5.47"
     },
     "devDependencies": {
-        "@crxjs/vite-plugin": "^2.7.1",
-        "@types/chrome": "^0.2.2",
-        "@vitejs/plugin-vue": "^6.0.8",
-        "vite": "^8.1.5"
+        "@crxjs/vite-plugin": "^3.0.0",
+        "@types/chrome": "^0.3.10",
+        "@vitejs/plugin-vue": "^6.1.1",
+        "vite": "^8.4.2"
     }
 }
